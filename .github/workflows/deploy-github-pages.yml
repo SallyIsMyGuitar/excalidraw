@@ -12,6 +12,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: master
+  # builds and tests only
+  pull_request:
+    branches: master
   workflow_dispatch:
 
 permissions:
@@ -20,7 +23,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: github-pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
   cancel-in-progress: false
 
 jobs:
@@ -58,6 +61,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
