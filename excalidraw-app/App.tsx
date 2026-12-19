@@ -87,10 +87,10 @@ import {
   appJotaiStore,
 } from "./app-jotai";
 import {
+  APP_FEATURES,
   FIREBASE_STORAGE_PREFIXES,
   getAppRootUrl,
   isExcalidrawPlusSignedUser,
-  isLocalOnlyBuild,
   STORAGE_KEYS,
   SYNC_BROWSER_TABS_TIMEOUT,
 } from "./app_constants";
@@ -228,12 +228,12 @@ const initializeScene = async (opts: {
 > => {
   const searchParams = new URLSearchParams(window.location.search);
   const id = searchParams.get("id");
-  // a local-only build doesn't load scenes from the excalidraw.com backend
-  // or other hosts
-  const jsonBackendMatch = isLocalOnlyBuild
+  // without shareable links, scenes aren't loaded from the excalidraw.com
+  // backend or other hosts
+  const jsonBackendMatch = !APP_FEATURES.shareableLinks
     ? null
     : window.location.hash.match(/^#json=([a-zA-Z0-9_-]+),([a-zA-Z0-9_-]+)$/);
-  const externalUrlMatch = isLocalOnlyBuild
+  const externalUrlMatch = !APP_FEATURES.shareableLinks
     ? null
     : window.location.hash.match(/^#url=(.*)$/);
 
@@ -254,11 +254,11 @@ const initializeScene = async (opts: {
     appState: restoreAppState(localDataState?.appState, null),
   };
 
-  let roomLinkData = isLocalOnlyBuild
+  let roomLinkData = !APP_FEATURES.collaboration
     ? null
     : getCollaborationLinkData(window.location.href);
   const isExternalScene = !!(
-    (id && !isLocalOnlyBuild) ||
+    (id && APP_FEATURES.shareableLinks) ||
     jsonBackendMatch ||
     roomLinkData
   );
@@ -389,7 +389,7 @@ const ExcalidrawWrapper = () => {
   const excalidrawAPI = useExcalidrawAPI();
 
   const [errorMessage, setErrorMessage] = useState("");
-  const isCollabDisabled = isRunningInIframe() || isLocalOnlyBuild;
+  const isCollabDisabled = isRunningInIframe() || !APP_FEATURES.collaboration;
 
   const { editorTheme, appTheme, setAppTheme } = useHandleAppTheme();
 
@@ -421,7 +421,9 @@ const ExcalidrawWrapper = () => {
   const [, setShareDialogState] = useAtom(shareDialogStateAtom);
   const [collabAPI] = useAtom(collabAPIAtom);
   const [isCollaborating] = useAtomWithInitialValue(isCollaboratingAtom, () => {
-    return isCollaborationLink(window.location.href);
+    return (
+      APP_FEATURES.collaboration && isCollaborationLink(window.location.href)
+    );
   });
   const collabError = useAtomValue(collabErrorIndicatorAtom);
   const userToFollow = useAtomValue(userToFollowAtom);
@@ -974,8 +976,7 @@ const ExcalidrawWrapper = () => {
       })}
     >
       <Excalidraw
-        // Google Fonts are loaded from Google's servers
-        fontProviders={isLocalOnlyBuild ? undefined : fontProviders}
+        fontProviders={APP_FEATURES.googleFonts ? fontProviders : undefined}
         viewportStatusFrame={viewportStatusFrame}
         userToFollow={userToFollow}
         onChange={onChange}
@@ -987,11 +988,11 @@ const ExcalidrawWrapper = () => {
           canvasActions: {
             toggleTheme: true,
             export: {
-              onExportToBackend: isLocalOnlyBuild
+              onExportToBackend: !APP_FEATURES.shareableLinks
                 ? undefined
                 : onExportToBackend,
               renderCustomUI:
-                excalidrawAPI && !isLocalOnlyBuild
+                excalidrawAPI && APP_FEATURES.excalidrawPlus
                   ? (elements, appState, files) => {
                       return (
                         <ExportToExcalidrawPlus
@@ -1080,7 +1081,7 @@ const ExcalidrawWrapper = () => {
         <OverwriteConfirmDialog>
           <OverwriteConfirmDialog.Actions.ExportToImage />
           <OverwriteConfirmDialog.Actions.SaveToDisk />
-          {excalidrawAPI && !isLocalOnlyBuild && (
+          {excalidrawAPI && APP_FEATURES.excalidrawPlus && (
             <OverwriteConfirmDialog.Action
               title={t("overwriteConfirm.action.excalidrawPlus.title")}
               actionLabel={t("overwriteConfirm.action.excalidrawPlus.button")}
@@ -1098,7 +1099,7 @@ const ExcalidrawWrapper = () => {
           )}
         </OverwriteConfirmDialog>
         <AppFooter onChange={() => excalidrawAPI?.refresh()} />
-        {excalidrawAPI && !isLocalOnlyBuild && (
+        {excalidrawAPI && APP_FEATURES.ai && (
           <AIComponents excalidrawAPI={excalidrawAPI} />
         )}
 
@@ -1142,7 +1143,7 @@ const ExcalidrawWrapper = () => {
         />
 
         {/* the sidebar's extra tabs only advertise Excalidraw+ */}
-        {!isLocalOnlyBuild && <AppSidebar />}
+        {APP_FEATURES.excalidrawPlus && <AppSidebar />}
 
         {errorMessage && (
           <ErrorDialog onClose={() => setErrorMessage("")}>
@@ -1218,7 +1219,7 @@ const ExcalidrawWrapper = () => {
               label: "GitHub",
               icon: GithubIcon,
               category: DEFAULT_CATEGORIES.links,
-              predicate: !isLocalOnlyBuild,
+              predicate: APP_FEATURES.socialLinks,
               keywords: [
                 "issues",
                 "bugs",
@@ -1240,7 +1241,7 @@ const ExcalidrawWrapper = () => {
               label: t("labels.followUs"),
               icon: XBrandIcon,
               category: DEFAULT_CATEGORIES.links,
-              predicate: !isLocalOnlyBuild,
+              predicate: APP_FEATURES.socialLinks,
               keywords: ["twitter", "contact", "social", "community"],
               perform: () => {
                 window.open(
@@ -1253,7 +1254,7 @@ const ExcalidrawWrapper = () => {
             {
               label: t("labels.discordChat"),
               category: DEFAULT_CATEGORIES.links,
-              predicate: !isLocalOnlyBuild,
+              predicate: APP_FEATURES.socialLinks,
               icon: DiscordIcon,
               keywords: [
                 "chat",
@@ -1279,7 +1280,7 @@ const ExcalidrawWrapper = () => {
               label: "YouTube",
               icon: youtubeIcon,
               category: DEFAULT_CATEGORIES.links,
-              predicate: !isLocalOnlyBuild,
+              predicate: APP_FEATURES.socialLinks,
               keywords: ["features", "tutorials", "howto", "help", "community"],
               perform: () => {
                 window.open(
@@ -1289,7 +1290,7 @@ const ExcalidrawWrapper = () => {
                 );
               },
             },
-            ...(isLocalOnlyBuild
+            ...(!APP_FEATURES.excalidrawPlus
               ? []
               : isExcalidrawPlusSignedUser
               ? [
@@ -1304,7 +1305,7 @@ const ExcalidrawWrapper = () => {
               label: t("overwriteConfirm.action.excalidrawPlus.button"),
               category: DEFAULT_CATEGORIES.export,
               icon: exportToPlus,
-              predicate: !isLocalOnlyBuild,
+              predicate: APP_FEATURES.excalidrawPlus,
               keywords: ["plus", "export", "save", "backup"],
               perform: () => {
                 if (excalidrawAPI) {
@@ -1348,7 +1349,7 @@ const ExcalidrawWrapper = () => {
 
 const ExcalidrawApp = () => {
   const isCloudExportWindow =
-    !isLocalOnlyBuild &&
+    APP_FEATURES.excalidrawPlus &&
     window.location.pathname === APP_ROUTES.excalidrawPlusExport;
   if (isCloudExportWindow) {
     return <ExcalidrawPlusIframeExport />;

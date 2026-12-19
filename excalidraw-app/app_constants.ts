@@ -76,7 +76,27 @@ export const isExcalidrawPlusSignedUser = document.cookie.includes(
  * shareable links, live collaboration, AI or Excalidraw+. Drawings never leave
  * the browser.
  */
-export const isLocalOnlyBuild = import.meta.env.VITE_APP_LOCAL_ONLY === "true";
+const isLocalOnlyBuild = import.meta.env.VITE_APP_LOCAL_ONLY === "true";
+
+/**
+ * What the app offers beyond the editor - the one place a local-only build
+ * (`VITE_APP_LOCAL_ONLY`) turns off everything that talks to the excalidraw.com
+ * services or links to its channels.
+ */
+export const APP_FEATURES = {
+  /** shareable links (`#json=`, `?id=`, `#url=`) and exporting to one */
+  shareableLinks: !isLocalOnlyBuild,
+  /** live collaboration (`#room=` links) */
+  collaboration: !isLocalOnlyBuild,
+  /** text-to-diagram AI and diagram-to-code */
+  ai: !isLocalOnlyBuild,
+  /** Excalidraw+ links, promos, sign-in and export */
+  excalidrawPlus: !isLocalOnlyBuild,
+  /** links to GitHub, X, Discord and YouTube */
+  socialLinks: !isLocalOnlyBuild,
+  /** texts in Google Fonts, which load from Google's servers */
+  googleFonts: !isLocalOnlyBuild,
+} as const;
 
 /** the app's url without path suffixes, hash or search (respects `base`) */
 export const getAppRootUrl = () =>

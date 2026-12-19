@@ -12,6 +12,9 @@ interface ImportMetaEnv {
   VITE_APP_LIBRARY_URL: string;
   VITE_APP_LIBRARY_BACKEND: string;
 
+  // "true" doesn't load fonts the host can't serve from the CDN (esm.sh)
+  VITE_APP_DISABLE_ASSETS_FALLBACK: string;
+
   // collaboration WebSocket server (https: string
   VITE_APP_WS_SERVER_URL: string;
 

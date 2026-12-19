@@ -1,14 +1,19 @@
 name: Deploy to GitHub Pages
 
 # Builds the app without the excalidraw.com services (no shareable links, live
-# collaboration, AI or Excalidraw+; see `VITE_APP_LOCAL_ONLY`) and publishes
-# it to this repository's GitHub Pages site.
+# collaboration, AI or Excalidraw+; see `APP_FEATURES` in
+# excalidraw-app/app_constants.ts), tests the build
+# (scripts/e2e/local-only.e2e.mjs) and only then publishes it to this
+# repository's GitHub Pages site.
 #
 # One-time setup: Settings → Pages → Build and deployment → Source:
 # "GitHub Actions".
 
 on:
   push:
+    branches: master
+  # builds and tests only
+  pull_request:
     branches: master
   workflow_dispatch:
 
@@ -18,12 +23,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: github-pages
+  group: github-pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 (package.json) doesn't support Ubuntu 26.04's Chromium
+    # dependencies, which ubuntu-latest now runs
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - name: Setup pnpm
@@ -43,6 +50,12 @@ jobs:
           # e.g. "/excalidraw" for https://<user>.github.io/excalidraw/
           VITE_APP_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
         run: pnpm build:app:local-only
+      - name: Install Chromium for the end-to-end tests
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test the build
+        env:
+          E2E_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+        run: pnpm test:e2e:local-only
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
@@ -50,6 +63,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

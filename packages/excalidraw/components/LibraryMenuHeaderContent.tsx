@@ -220,7 +220,8 @@ export const LibraryDropdownMenuButton: React.FC<{
               {t("buttons.export")}
             </DropdownMenu.Item>
           )}
-          {itemsSelected && (
+          {/* publishing needs the libraries backend */}
+          {itemsSelected && !!import.meta.env.VITE_APP_LIBRARY_BACKEND && (
             <DropdownMenu.Item
               icon={publishIcon}
               onSelect={() => setShowPublishLibraryDialog(true)}
