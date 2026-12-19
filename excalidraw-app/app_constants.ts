@@ -70,3 +70,14 @@ export const COOKIES = {
 export const isExcalidrawPlusSignedUser = document.cookie.includes(
   COOKIES.AUTH_STATE_COOKIE,
 );
+
+/**
+ * Built without the excalidraw.com services (`VITE_APP_LOCAL_ONLY`): no
+ * shareable links, live collaboration, AI or Excalidraw+. Drawings never leave
+ * the browser.
+ */
+export const isLocalOnlyBuild = import.meta.env.VITE_APP_LOCAL_ONLY === "true";
+
+/** the app's url without path suffixes, hash or search (respects `base`) */
+export const getAppRootUrl = () =>
+  `${window.location.origin}${import.meta.env.BASE_URL}`;

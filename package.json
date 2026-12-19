@@ -61,6 +61,7 @@
   "prettier": "@excalidraw/prettier-config",
   "scripts": {
     "build:app:docker": "pnpm --dir excalidraw-app build:app:docker",
+    "build:app:local-only": "pnpm --dir excalidraw-app build:app:local-only",
     "build:app": "pnpm --dir excalidraw-app build:app",
     "build:common": "pnpm --dir packages/common build:esm",
     "build:element": "pnpm --dir packages/element build:esm",
