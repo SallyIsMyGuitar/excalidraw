@@ -12,7 +12,7 @@ import { isDevEnv } from "@excalidraw/common";
 import type { Theme } from "@excalidraw/element/types";
 
 import { LanguageList } from "../app-language/LanguageList";
-import { isExcalidrawPlusSignedUser, isLocalOnlyBuild } from "../app_constants";
+import { APP_FEATURES, isExcalidrawPlusSignedUser } from "../app_constants";
 
 import { saveDebugState } from "./DebugCanvas";
 
@@ -40,9 +40,10 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.SearchMenu />
       <MainMenu.DefaultItems.Help />
       <MainMenu.DefaultItems.ClearCanvas />
-      {/* nothing but links to excalidraw.com's channels in a local-only build */}
-      {!isLocalOnlyBuild && <MainMenu.Separator />}
-      {!isLocalOnlyBuild && (
+      {(APP_FEATURES.excalidrawPlus || APP_FEATURES.socialLinks) && (
+        <MainMenu.Separator />
+      )}
+      {APP_FEATURES.excalidrawPlus && (
         <MainMenu.ItemLink
           icon={ExcalLogo}
           href={`${
@@ -53,8 +54,8 @@ export const AppMainMenu: React.FC<{
           Excalidraw+
         </MainMenu.ItemLink>
       )}
-      {!isLocalOnlyBuild && <MainMenu.DefaultItems.Socials />}
-      {!isLocalOnlyBuild && (
+      {APP_FEATURES.socialLinks && <MainMenu.DefaultItems.Socials />}
+      {APP_FEATURES.excalidrawPlus && (
         <MainMenu.ItemLink
           icon={loginIcon}
           href={`${import.meta.env.VITE_APP_PLUS_APP}${

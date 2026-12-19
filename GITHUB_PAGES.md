@@ -15,8 +15,9 @@ Der Workflow `.github/workflows/deploy-github-pages.yml` baut die App bei jedem 
 Gebaut wird mit `pnpm build:app:local-only` (`VITE_APP_LOCAL_ONLY=true`):
 
 - Zeichnungen bleiben im Browser (Local Storage/IndexedDB). Speichern und Öffnen von `.excalidraw`-Dateien und Bildexport funktionieren wie gewohnt, auch offline (PWA).
-- Abgeschaltet: Teilen-Links, Live-Zusammenarbeit, KI-Funktionen, Excalidraw+, Sentry und Analytics. Schriften kommen vom eigenen Pages-Host, es gibt keine Verbindungen zu excalidraw.com, Google Fonts oder CDNs.
-- Weiterhin verfügbar, aber nur auf Klick: der Link „Bibliotheken durchsuchen“ (libraries.excalidraw.com) und die Links zu GitHub, X und Discord im Menü.
+- Abgeschaltet: Teilen-Links, Live-Zusammenarbeit, KI-Funktionen, Excalidraw+, „Bibliothek veröffentlichen“, die Links zu GitHub, X, Discord und YouTube, Sentry und Analytics. Schriften kommen nur vom eigenen Pages-Host, es gibt keine Verbindungen zu excalidraw.com, Google Fonts oder CDNs (auch nicht als Ausweichquelle).
+- Weiterhin verfügbar, aber nur auf Klick: der Link „Bibliotheken durchsuchen“ (libraries.excalidraw.com). Eine Bibliothek von dort wird erst nach Rückfrage hinzugefügt.
+- Welche Funktionen ein Local-only-Build abschaltet, steht an einer Stelle: `APP_FEATURES` in `excalidraw-app/app_constants.ts`.
 
 ## Lokal testen
 

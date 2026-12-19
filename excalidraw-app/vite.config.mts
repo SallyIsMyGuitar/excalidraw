@@ -15,6 +15,23 @@ import { MERMAID_CHUNKS_LIST_NAME } from "./data/cacheMermaidChunks";
 import type { Plugin, Rollup } from "vite";
 
 /**
+ * For a local-only build: drops the parts of index.html that only make sense
+ * on excalidraw.com (its url, social previews), marked with
+ * `<!-- excalidraw.com only: start -->` … `<!-- excalidraw.com only: end -->`.
+ */
+const stripExcalidrawComOnlyHtmlPlugin = (): Plugin => ({
+  name: "excalidraw-strip-excalidraw-com-only",
+  transformIndexHtml: {
+    order: "pre",
+    handler: (html) =>
+      html.replace(
+        /[ \t]*<!-- excalidraw\.com only: start -->[\s\S]*?<!-- excalidraw\.com only: end -->\n?/g,
+        "",
+      ),
+  },
+});
+
+/**
  * Collects into `lazyChunkFileNames` the chunks reachable only via a dynamic
  * import of a module matching `moduleRegex`, so we can exclude them from the
  * PWA precache. Needed for large lazy deps that Rollup splits into many
@@ -155,6 +172,15 @@ export default defineConfig(({ mode }) => {
   // https://vitejs.dev/config/
   return {
     base,
+    // a local-only build doesn't reach out to other hosts from the editor
+    // package either (see `packages/excalidraw/vite-env.d.ts`)
+    define: isLocalOnlyBuild
+      ? {
+          "import.meta.env.VITE_APP_LIBRARY_BACKEND": JSON.stringify(""),
+          "import.meta.env.VITE_APP_DISABLE_ASSETS_FALLBACK":
+            JSON.stringify("true"),
+        }
+      : undefined,
     css: {
       preprocessorOptions: {
         scss: {
@@ -225,14 +251,18 @@ export default defineConfig(({ mode }) => {
       assetsInlineLimit: 0,
     },
     plugins: [
-      Sitemap({
-        hostname: "https://excalidraw.com",
-        outDir: "build",
-        exclude: ["/404"],
-        changefreq: "monthly",
-        // its static in public folder
-        generateRobotsTxt: false,
-      }),
+      ...(isLocalOnlyBuild
+        ? [stripExcalidrawComOnlyHtmlPlugin()]
+        : [
+            Sitemap({
+              hostname: "https://excalidraw.com",
+              outDir: "build",
+              exclude: ["/404"],
+              changefreq: "monthly",
+              // its static in public folder
+              generateRobotsTxt: false,
+            }),
+          ]),
       woff2BrowserPlugin({
         // a local-only build serves the fonts itself instead of from the
         // excalidraw.com CDN
