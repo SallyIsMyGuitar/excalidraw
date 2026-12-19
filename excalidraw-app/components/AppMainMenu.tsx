@@ -40,7 +40,8 @@ export const AppMainMenu: React.FC<{
       <MainMenu.DefaultItems.SearchMenu />
       <MainMenu.DefaultItems.Help />
       <MainMenu.DefaultItems.ClearCanvas />
-      <MainMenu.Separator />
+      {/* nothing but links to excalidraw.com's channels in a local-only build */}
+      {!isLocalOnlyBuild && <MainMenu.Separator />}
       {!isLocalOnlyBuild && (
         <MainMenu.ItemLink
           icon={ExcalLogo}
@@ -52,7 +53,7 @@ export const AppMainMenu: React.FC<{
           Excalidraw+
         </MainMenu.ItemLink>
       )}
-      <MainMenu.DefaultItems.Socials />
+      {!isLocalOnlyBuild && <MainMenu.DefaultItems.Socials />}
       {!isLocalOnlyBuild && (
         <MainMenu.ItemLink
           icon={loginIcon}
