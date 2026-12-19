@@ -5,10 +5,28 @@ const OSS_FONTS_FALLBACK = "/";
 /**
  * Custom vite plugin for auto-prefixing `EXCALIDRAW_ASSET_PATH` woff2 fonts in `excalidraw-app`.
  *
+ * @param {object} [options]
+ * @param {string} [options.selfHostedBase] serve the fonts only from the app's
+ *   own host instead of from the CDN, and don't connect to Google Fonts ahead
+ *   of time. The app's `base` path (e.g. "/" or "/excalidraw/").
  * @returns {import("vite").PluginOption}
  */
-module.exports.woff2BrowserPlugin = () => {
+module.exports.woff2BrowserPlugin = ({ selfHostedBase } = {}) => {
   let isDev;
+  const isSelfHosted = typeof selfHostedBase === "string";
+  // the bundled font urls already include the `base` path, so self-hosted
+  // fonts resolve against the origin
+  const assetPaths = isSelfHosted
+    ? [OSS_FONTS_FALLBACK]
+    : [OSS_FONTS_CDN, OSS_FONTS_FALLBACK];
+  const preloadPath = isSelfHosted ? selfHostedBase : OSS_FONTS_CDN;
+  // self-hosted: the font files next to `fonts.css`, which vite emits;
+  // otherwise the CDN with the (not emitted) relative url as a fallback
+  const fontSrc = (fileName) =>
+    isSelfHosted
+      ? `url(./Assistant/${fileName}) format("woff2")`
+      : `url(${OSS_FONTS_CDN}fonts/Assistant/${fileName}) format("woff2"),
+          url(./${fileName}) format("woff2")`;
 
   return {
     name: "woff2BrowserPlugin",
@@ -24,9 +42,7 @@ module.exports.woff2BrowserPlugin = () => {
 
       @font-face {
         font-family: "Assistant";
-        src: url(${OSS_FONTS_CDN}fonts/Assistant/Assistant-Regular.woff2)
-            format("woff2"),
-          url(./Assistant-Regular.woff2) format("woff2");
+        src: ${fontSrc("Assistant-Regular.woff2")};
         font-weight: 400;
         style: normal;
         display: swap;
@@ -34,9 +50,7 @@ module.exports.woff2BrowserPlugin = () => {
 
       @font-face {
         font-family: "Assistant";
-        src: url(${OSS_FONTS_CDN}fonts/Assistant/Assistant-Medium.woff2)
-            format("woff2"),
-          url(./Assistant-Medium.woff2) format("woff2");
+        src: ${fontSrc("Assistant-Medium.woff2")};
         font-weight: 500;
         style: normal;
         display: swap;
@@ -44,9 +58,7 @@ module.exports.woff2BrowserPlugin = () => {
 
       @font-face {
         font-family: "Assistant";
-        src: url(${OSS_FONTS_CDN}fonts/Assistant/Assistant-SemiBold.woff2)
-            format("woff2"),
-          url(./Assistant-SemiBold.woff2) format("woff2");
+        src: ${fontSrc("Assistant-SemiBold.woff2")};
         font-weight: 600;
         style: normal;
         display: swap;
@@ -54,9 +66,7 @@ module.exports.woff2BrowserPlugin = () => {
 
       @font-face {
         font-family: "Assistant";
-        src: url(${OSS_FONTS_CDN}fonts/Assistant/Assistant-Bold.woff2)
-            format("woff2"),
-          url(./Assistant-Bold.woff2) format("woff2");
+        src: ${fontSrc("Assistant-Bold.woff2")};
         font-weight: 700;
         style: normal;
         display: swap;
@@ -64,20 +74,24 @@ module.exports.woff2BrowserPlugin = () => {
       }
 
       if (!isDev && id.endsWith("excalidraw-app/index.html")) {
+        if (isSelfHosted) {
+          code = code.replace(
+            /\s*<!-- Warmup the connection for Google fonts -->\s*<link rel="preconnect" href="https:\/\/fonts.googleapis.com" \/>\s*<link rel="preconnect" href="https:\/\/fonts.gstatic.com" crossorigin \/>/,
+            "",
+          );
+        }
         return code.replace(
           "<!-- PLACEHOLDER:EXCALIDRAW_APP_FONTS -->",
           `<script>
-        // point into our CDN in prod, fallback to root (excalidraw.com) domain in case of issues
-        window.EXCALIDRAW_ASSET_PATH = [
-          "${OSS_FONTS_CDN}",
-          "${OSS_FONTS_FALLBACK}",
-        ];
+        // in prod, point into our CDN, with a fallback to the app's own host
+        // (excalidraw.com) in case of issues
+        window.EXCALIDRAW_ASSET_PATH = ${JSON.stringify(assetPaths)};
       </script>
 
       <!-- Preload all default fonts to avoid swap on init -->
       <link
         rel="preload"
-        href="${OSS_FONTS_CDN}fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2"
+        href="${preloadPath}fonts/Excalifont/Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2"
         as="font"
         type="font/woff2"
         crossorigin="anonymous"
@@ -85,21 +99,21 @@ module.exports.woff2BrowserPlugin = () => {
       <!-- For Nunito only preload the latin range, which should be good enough for now -->
       <link
         rel="preload"
-        href="${OSS_FONTS_CDN}fonts/Nunito/Nunito-Regular-XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2"
+        href="${preloadPath}fonts/Nunito/Nunito-Regular-XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2"
         as="font"
         type="font/woff2"
         crossorigin="anonymous"
       />
       <link
         rel="preload"
-        href="${OSS_FONTS_CDN}fonts/Assistant/Assistant-SemiBold.woff2"
+        href="${preloadPath}fonts/Assistant/Assistant-SemiBold.woff2"
         as="font"
         type="font/woff2"
         crossorigin="anonymous"
       />
       <link
         rel="preload"
-        href="${OSS_FONTS_CDN}fonts/ComicShanns/ComicShanns-Regular-279a7b317d12eb88de06167bd672b4b4.woff2"
+        href="${preloadPath}fonts/ComicShanns/ComicShanns-Regular-279a7b317d12eb88de06167bd672b4b4.woff2"
         as="font"
         type="font/woff2"
         crossorigin="anonymous"

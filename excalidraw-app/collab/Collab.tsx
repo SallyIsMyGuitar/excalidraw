@@ -68,6 +68,7 @@ import { appJotaiStore, atom } from "../app-jotai";
 import {
   FILE_UPLOAD_MAX_BYTES,
   FIREBASE_STORAGE_PREFIXES,
+  getAppRootUrl,
   INITIAL_SCENE_UPDATE_TIMEOUT,
   LOAD_IMAGES_TIMEOUT,
   WS_SUBTYPES,
@@ -435,7 +436,7 @@ class Collab extends PureComponent<CollabProps, CollabState> {
       // that could have been saved in other tabs while we were collaborating
       resetBrowserStateVersions();
 
-      window.history.pushState({}, APP_NAME, window.location.origin);
+      window.history.pushState({}, APP_NAME, getAppRootUrl());
       this.destroySocketClient();
 
       LocalData.fileStorage.reset();

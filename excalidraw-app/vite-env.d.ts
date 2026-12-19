@@ -23,6 +23,15 @@ interface ImportMetaEnv {
 
   VITE_APP_DISABLE_SENTRY: string;
 
+  // "true" builds the app without the excalidraw.com services: no shareable
+  // links, live collaboration, AI or Excalidraw+, and fonts served from the
+  // app's own host. Drawings stay in the browser.
+  VITE_APP_LOCAL_ONLY: string;
+
+  // path the app is served on, e.g. "/excalidraw/" for a GitHub Pages
+  // project site (defaults to "/")
+  VITE_APP_BASE_PATH: string;
+
   // Set this flag to false if you want to open the overlay by default
   VITE_APP_COLLAPSE_OVERLAY: string;
 
