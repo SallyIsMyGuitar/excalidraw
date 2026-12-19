@@ -1218,7 +1218,7 @@ const ExcalidrawWrapper = () => {
               label: "GitHub",
               icon: GithubIcon,
               category: DEFAULT_CATEGORIES.links,
-              predicate: true,
+              predicate: !isLocalOnlyBuild,
               keywords: [
                 "issues",
                 "bugs",
@@ -1240,7 +1240,7 @@ const ExcalidrawWrapper = () => {
               label: t("labels.followUs"),
               icon: XBrandIcon,
               category: DEFAULT_CATEGORIES.links,
-              predicate: true,
+              predicate: !isLocalOnlyBuild,
               keywords: ["twitter", "contact", "social", "community"],
               perform: () => {
                 window.open(
@@ -1253,7 +1253,7 @@ const ExcalidrawWrapper = () => {
             {
               label: t("labels.discordChat"),
               category: DEFAULT_CATEGORIES.links,
-              predicate: true,
+              predicate: !isLocalOnlyBuild,
               icon: DiscordIcon,
               keywords: [
                 "chat",
@@ -1279,7 +1279,7 @@ const ExcalidrawWrapper = () => {
               label: "YouTube",
               icon: youtubeIcon,
               category: DEFAULT_CATEGORIES.links,
-              predicate: true,
+              predicate: !isLocalOnlyBuild,
               keywords: ["features", "tutorials", "howto", "help", "community"],
               perform: () => {
                 window.open(
