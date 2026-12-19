@@ -28,7 +28,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Playwright 1.58 (package.json) doesn't support Ubuntu 26.04's Chromium
+    # dependencies, which ubuntu-latest now runs
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - name: Setup pnpm

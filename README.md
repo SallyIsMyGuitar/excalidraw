@@ -145,4 +145,3 @@ Log in to Excalidraw+ and it manages your workspace too: scenes, collections, sh
 - [Mermaid to Excalidraw](https://github.com/excalidraw/mermaid-to-excalidraw)
 - [Excalidraw MCP](https://github.com/excalidraw/excalidraw-mcp)
 - [VScode extension](https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor)
-
